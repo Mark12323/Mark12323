@@ -81,15 +81,14 @@ First training run (top-1 next-token accuracy):
 | Product | What it does |
 |---|---|
 | [**QuietInflame**](https://quietinflame.com) · [![Live](https://img.shields.io/badge/live-quietinflame.com-2ea44f?style=flat-square)](https://quietinflame.com) | Healthcare navigation platform for people living with chronic inflammation. A provider directory built on official US registries (NPPES & CMS), plain-language condition guides, a personal care organizer and a retrieval-grounded AI Navigator. Next.js + Spring Boot, with Stripe and Paystack subscriptions. |
-| [**Crucible**](https://crucible.inspace.ng) | System for running and tracking Crucible competitions at InSpace |
+
 
 ## Also in progress
 
 | Project | What it is |
 |---|---|
-| **Render farm** <sub>InSpace · private</sub> | Render-farm SaaS: a Rust backend with Directus, Postgres and Redis, and dedicated render workers |
 | **GroupAlert** <sub>Spavecraft · private</sub> | Android app (Java + a Rust core) that sounds a loud alert when someone posts in chosen Facebook groups |
-| **spaceo** <sub>InSpace</sub> | Embedded IoT programming in C++ |
+
 
 ## Built to understand
 
@@ -112,7 +111,7 @@ First training run (top-1 next-token accuracy):
 ## Toolbox
 
 <p>
-  <img src="https://skillicons.dev/icons?i=java,spring,py,pytorch,ts,react,nextjs,rust,cpp,postgres,docker,electron,androidstudio,linux,git&theme=dark" alt="Java, Spring, Python, PyTorch, TypeScript, React, Next.js, Rust, C++, PostgreSQL, Docker, Electron, Android Studio, Linux, Git" />
+  <img src="https://skillicons.dev/icons?i=java,spring,py,pytorch,ts,react,nextjs,rust,postgres,docker,electron,androidstudio,linux,git&theme=dark" alt="Java, Spring, Python, PyTorch, TypeScript, React, Next.js, Rust, PostgreSQL, Docker, Electron, Android Studio, Linux, Git" />
 </p>
 
 ![Hugging Face](https://img.shields.io/badge/Transformers%20·%20PEFT%20·%20TRL-FFD21E?style=flat-square&logo=huggingface&logoColor=black)
