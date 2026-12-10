@@ -128,12 +128,12 @@ Android app that raises a loud, separate alert when someone posts in chosen Face
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api?username=Mark12323&show_icons=true&hide_border=true&bg_color=0d1117&title_color=58a6ff&icon_color=58a6ff&text_color=c9d1d9" />
-    <img height="165" src="https://github-readme-stats.vercel.app/api?username=Mark12323&show_icons=true&hide_border=true" alt="GitHub stats" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Mark12323/Mark12323/output/github-stats-dark.svg" />
+    <img height="180" src="https://raw.githubusercontent.com/Mark12323/Mark12323/output/github-stats.svg" alt="GitHub stats" />
   </picture>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=Mark12323&layout=compact&hide_border=true&bg_color=0d1117&title_color=58a6ff&text_color=c9d1d9" />
-    <img height="165" src="https://github-readme-stats.vercel.app/api/top-langs/?username=Mark12323&layout=compact&hide_border=true" alt="Top languages" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Mark12323/Mark12323/output/top-langs-dark.svg" />
+    <img height="180" src="https://raw.githubusercontent.com/Mark12323/Mark12323/output/top-langs.svg" alt="Top languages" />
   </picture>
 
   <br/><br/>
