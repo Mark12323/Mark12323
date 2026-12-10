@@ -3,7 +3,7 @@
 # Hey, I'm Mark
 
 <a href="https://github.com/Mark12323">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=18&pause=1200&color=58A6FF&center=true&vCenter=true&width=640&lines=AI+surveillance+that+runs+on+the+edge;Language+AI+for+Igbo%2C+Hausa+%26+Yor%C3%B9b%C3%A1;A+chef+marketplace+for+Port+Harcourt;Building+things+to+understand+them" alt="Typing intro" />
+  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=18&pause=1200&color=58A6FF&center=true&vCenter=true&width=640&lines=AI+surveillance+that+runs+on+the+edge;Language+AI+for+Igbo%2C+Hausa+%26+Yor%C3%B9b%C3%A1;A+chef+marketplace+for+Port+Harcourt;Java%2C+Rust+%26+ML+systems+end+to+end" alt="Typing intro" />
 </a>
 
 AI engineer & Java developer · Port Harcourt, Nigeria · Founder of **Spavecraft**
@@ -19,33 +19,45 @@ AI engineer & Java developer · Port Harcourt, Nigeria · Founder of **Spavecraf
 
 I build AI products for the places I live and work in: surveillance that runs on an institution's own hardware, language models for the languages people around me actually speak, and marketplaces for how Port Harcourt really buys food.
 
-I also like knowing how things work underneath. When something feels like magic (tensors, memory allocation), I usually end up writing my own version just to understand it.
+I work across the whole stack, from GPU inference and fine-tuning pipelines down to the data structures underneath them, such as strided tensors and arena allocators written in plain Java.
 
-## Building now
+## Projects
 
-### 🎥 AISurv · CraftView &nbsp;<sub>Spavecraft · private</sub>
+### AISurv · CraftView &nbsp;<sub>Spavecraft · private</sub>
 
-A local-first AI surveillance platform for schools, hospitals, offices, estates and campuses. A Java edge service owns the cameras: RTSP capture, motion gating and YOLOv8 person detection on the GPU, with incidents, evidence and audit kept in PostgreSQL. **CraftView**, an Electron + React command centre, sits on top.
+Local-first AI surveillance platform for schools, hospitals, offices, estates and campuses.
 
-- **Done:** milestones M0–M3: camera management, a durable event core, and secure incidents and evidence (hashed clips, retention, legal holds)
-- **Now:** phone notifications through a relay for Android and iOS, a face registry, and Gemma 4 integration
-- **Stack:** Java 21 · Spring Boot · JavaCV/FFmpeg · OpenCV · ONNX Runtime · PostgreSQL · Electron · React
+- **Edge/desktop split:** a Spring Boot edge service, bound to loopback by default, owns every camera and all analysis. The CraftView desktop (Electron + React) holds no video or ML dependencies and talks to the edge only through a versioned REST API plus a server-sent-events stream for camera and incident updates.
+- **Video pipeline:** per-camera RTSP workers (JavaCV/FFmpeg) feed bounded frame queues. OpenCV motion gating decides which frames reach YOLOv8 person detection on ONNX Runtime with CUDA, and multi-camera load is scheduled by priority.
+- **Durable event core:** detections become typed events in an edge-managed PostgreSQL cluster (Flyway migrations), where zones, schedules, rules and suppression turn them into incidents.
+- **Evidence and security:** snapshots and clips carry integrity hashes, with retention, legal holds and verified deletion. Camera credentials are encrypted under a sealed master key (DPAPI on Windows, systemd-creds/TPM2 on Linux), and every security, camera and evidence action is written to an audit log.
+- **Mobile alerts:** a relay service pushes incident notifications to Android and iOS apps.
+- **Stack:** Java 21 · Spring Boot · multi-module Maven · JavaCV/FFmpeg · OpenCV · ONNX Runtime · PostgreSQL · Electron · React
 - **Public UI prototypes:** [FXDASH](https://github.com/Mark12323/FXDASH) (JavaFX) · [electronui](https://github.com/Mark12323/electronui) (Electron)
 
-### 🍲 OyaChop &nbsp;<sub>private</sub>
+### OyaChop &nbsp;<sub>private</sub>
 
-A customer-to-chef food marketplace for Port Harcourt. Customers post a food need and a budget, nearby chefs send offers, and the customer compares them, chats, pays, tracks the order and leaves a tip. It also covers event catering, a chef cooking at your home, a merit system for chefs and in-app voice calls.
+Customer-to-chef food marketplace for Port Harcourt, built on a reverse-auction model: a customer posts a food need with a budget window, nearby chefs bid, and the customer picks an offer.
 
-- **Now:** moving to a VPS with GitHub Actions CI/CD, ahead of launch
-- **Stack:** Spring Boot 3.5 · Java 21 · React 19 · Vite · Tailwind · PostgreSQL · WebRTC
+- **Explicit state machines:** request, offer and order lifecycles are defined in one transitions table. Any move it doesn't list, such as an order going backwards, is rejected.
+- **Realtime:** order, chat and notification updates are pushed over server-sent events with one-time stream tickets, with polling as a fallback. In-app voice calls use WebRTC.
+- **Money:** a single fee service calculates every charge, and fees are snapshotted onto each order at payment. Card payments, tips and top-ups all post to a wallet ledger.
+- **Trust and safety:** chat filters block phone and bank numbers, uploads are checked by file signature, private documents are never served statically, and sign-in and posting are rate-limited.
+- **Modular rollout:** feature flags gate each module (chef merit ranks, quality-check inspections, event catering, chef-at-home), and distances come from a pluggable geocoder interface.
+- **Delivery:** a single deployable jar with the React build bundled, shipped as a Docker image to a VPS through GitHub Actions.
+- **Stack:** Spring Boot 3.5 · Java 21 · Spring Security + JWT · JPA · Flyway · PostgreSQL · React 19 · Vite · Tailwind · TanStack Query
 
-### 🗣️ Lingua AI &nbsp;<sub>InSpace · private</sub>
+### Lingua AI · Kalabari AI &nbsp;<sub>InSpace · private</sub>
 
-Translation, writing and native-voice speech for Igbo, Hausa and Yorùbá, plus [**Kalabari AI**](https://kalabari-ai.vercel.app) for translation and language detection. A Next.js frontend talks to a Spring Boot AI gateway that serves Gemma models fine-tuned with the pipeline below.
+Translation, generation and native-voice speech for Nigerian languages (Igbo, Hausa, Yorùbá and [**Kalabari**](https://kalabari-ai.vercel.app)).
 
-### 🧠 GemmaLingua
+- **Three tiers:** a Next.js app with a thin backend-for-frontend layer, a stateless Spring Boot AI gateway (`/translate`, `/detect`, `/generate`), and an OpenAI-compatible model server running fine-tuned Gemma.
+- **Boundaries:** the browser only calls same-origin route handlers. The gateway URL stays server-side, Supabase owns authentication and translation history, and the gateway caches translations.
+- **Stack:** Next.js 16 · React 19 · Spring Boot · Supabase · Gemma
 
-**[GemmaLingua](https://github.com/Mark12323/GemmaLingua)** teaches Google's Gemma 4 to read and write Igbo. Training is Python (PyTorch, Hugging Face, QLoRA on a single GPU); the pipeline around it is a Java orchestrator I wrote.
+### GemmaLingua
+
+**[GemmaLingua](https://github.com/Mark12323/GemmaLingua)** adapts Google's Gemma 4 to read and write Igbo. A Java orchestrator drives Python training stages (PyTorch, Hugging Face, QLoRA on a single GPU). Each stage trains a LoRA adapter on top of the previous one, and the target language is configuration rather than code.
 
 ```mermaid
 flowchart LR
@@ -62,49 +74,41 @@ flowchart LR
     exp --> eval{{"Eval vs base Gemma 4<br/>on held-out Igbo"}}
 ```
 
-First training run (top-1 next-token accuracy):
+### DUNESDAY Ticketing
 
-| Stage | Token accuracy | Avg. train loss |
-|---|---|---|
-| Language modelling | 0.599 | 2.11 |
-| EN → IG translation | 0.771 | 1.42 |
-| Span infilling | 0.760 | 1.49 |
+**[DUNESDAY-TICKETING](https://github.com/Mark12323/DUNESDAY-TICKETING)** sells seats for a two-film cinema event in which one pass can hold a seat in each film. Its correctness guarantees live in PostgreSQL rather than in application code:
 
-**Next:** the evaluation harness, comparing the fine-tuned model against base Gemma 4 on unseen Igbo text so the improvement is measured, not claimed.
+- **Fixed inventory:** every seat row exists up front, so a sale only changes a row's status and never inserts one.
+- **No double-selling:** seats are claimed with `SELECT … FOR UPDATE SKIP LOCKED`, and a whole basket is claimed in one transaction with locks always taken in the same order, so buyers neither queue behind each other nor deadlock.
+- **Commit-time checks:** deferred constraint triggers verify at commit that every pass has exactly the seats it needs, and that a seat is only sold if its order is paid.
+- **Payments:** Paystack or Flutterwave webhooks are signature-checked, then always confirmed against the provider's verify API. Ticket emails go through a transactional outbox, check-in is a single conditional update, and checkouts carry idempotency keys so retries are safe.
+- **Stack:** Next.js 16 · TypeScript · PostgreSQL · Zod · Vitest
 
-### 🎟️ DUNESDAY Ticketing
+### QuietInflame &nbsp;[![Live](https://img.shields.io/badge/live-quietinflame.com-2ea44f?style=flat-square)](https://quietinflame.com)
 
-**[DUNESDAY-TICKETING](https://github.com/Mark12323/DUNESDAY-TICKETING)** sells tickets for the Dune + Doom opening-day screening in Port Harcourt (18 Dec 2026). Two seat pools of 206 are enforced in PostgreSQL with `SKIP LOCKED` seat claims, single-transaction baskets and commit-time constraint triggers, so no seat can be sold twice. Paystack or Flutterwave, emailed QR tickets, and phone-camera check-in at the door.
+**[QuietInflame](https://quietinflame.com)** is a healthcare navigation platform for people living with chronic inflammation.
 
-## Shipped
+- **Split architecture:** a Next.js frontend handles Supabase authentication. A Spring Boot REST API with PostgreSQL validates Supabase JWTs and serves both the public catalogue and each user's private workspace.
+- **Provider directory:** US hospital (CMS) and physician (NPPES) registries pass through a staged snapshot pipeline with checksums and provenance, then feed search and server-side clustered maps.
+- **AI Navigator:** retrieval-augmented answers drawn only from cited excerpts of allowlisted official pages, with crisis and emergency screening before any model call.
+- **Billing and operations:** Stripe or Paystack subscriptions, and an outbox scheduler for support email. Runs as GHCR images on Docker Compose behind Caddy TLS, with Grafana Cloud telemetry and encrypted offsite backups.
 
-| Product | What it does |
-|---|---|
-| [**QuietInflame**](https://quietinflame.com) · [![Live](https://img.shields.io/badge/live-quietinflame.com-2ea44f?style=flat-square)](https://quietinflame.com) | Healthcare navigation platform for people living with chronic inflammation. A provider directory built on official US registries (NPPES & CMS), plain-language condition guides, a personal care organizer and a retrieval-grounded AI Navigator. Next.js + Spring Boot, with Stripe and Paystack subscriptions. |
+### GroupAlert &nbsp;<sub>Spavecraft · private</sub>
 
+Android app that raises a loud, separate alert when someone posts in chosen Facebook groups, without logging in to Facebook.
 
-## Also in progress
+- A `NotificationListenerService` receives the phone's Facebook notifications and passes their text over JNI to a Rust core. The core extracts the group name, applies group and keyword filters, and removes duplicates before the Java side raises its own alert.
+- **Stack:** Java · Android SDK · Rust · JNI · Gradle-driven cargo builds for each Android ABI
+
+## Libraries and tools
 
 | Project | What it is |
 |---|---|
-| **GroupAlert** <sub>Spavecraft · private</sub> | Android app (Java + a Rust core) that sounds a loud alert when someone posts in chosen Facebook groups |
-
-
-## Built to understand
-
-| Project | What it is | What I learned |
-|---|---|---|
-| [**JTensor**](https://github.com/Mark12323/JTensor) | Dependency-free tensor library in plain Java | Strides, views, and why a reshape doesn't have to copy |
-| [**Java-Arena**](https://github.com/Mark12323/Java-Arena) | Bump-pointer memory arena | Detecting use-after-reset, the hardest part to get right |
-| [**PipelineRunner**](https://github.com/Mark12323/PipelineRunner) | Data pipeline for corpus generation | Turning messy text sources into clean training data |
-
-## Other work
-
-| Project | Description |
-|---|---|
-| [debug.io](https://github.com/Mark12323/debug.io) | Debugging assistant built on Gemini |
-| [Sent_analysis](https://github.com/Mark12323/Sent_analysis) | Sentiment analysis in Java |
-| [ent_manager](https://github.com/Mark12323/ent_manager) | Enterprise management software |
+| [**JTensor**](https://github.com/Mark12323/JTensor) | Dependency-free N-dimensional tensor in Java: row-major strided storage, zero-copy reshape and transpose views, and immutable elementwise operations |
+| [**Java-Arena**](https://github.com/Mark12323/Java-Arena) | Bump-pointer arena allocator over a single `byte[]`: aligned allocations, typed slices, and a generation counter that detects any slice used after `reset()` |
+| [**PipelineRunner**](https://github.com/Mark12323/PipelineRunner) | Corpus-building pipeline for Igbo training data: Igbo diacritic normalisation, cleaning, merging and validation stages, with JUnit coverage |
+| [**debug.io**](https://github.com/Mark12323/debug.io) | Multi-module Spring Boot app on Gemini, with separate modules for code review, named-entity recognition, RAG and an MCP bridge, sharing one core and one set of models |
+| [**Sent_analysis**](https://github.com/Mark12323/Sent_analysis) | SST-2 sentiment classifier served from Java: a Hugging Face tokenizer and ONNX Runtime inference through DJL, in a Spring Boot project |
 
 <sub>Much of my work at Spavecraft and InSpace is private and doesn't show up in the activity graph.</sub>
 
